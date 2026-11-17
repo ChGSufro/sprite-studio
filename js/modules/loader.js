@@ -18,9 +18,27 @@ export function handleFilesUpload(fileList) {
     if (file.type.startsWith('image/')) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          state.sheetImage = img;
+        const rawImg = new Image();
+        rawImg.onload = () => {
+          const TARGET_WIDTH = 640;
+          const TARGET_HEIGHT = 256;
+
+          let finalImage = rawImg;
+          let wasRescaled = false;
+
+          if (rawImg.width !== TARGET_WIDTH || rawImg.height !== TARGET_HEIGHT) {
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width = TARGET_WIDTH;
+            offCanvas.height = TARGET_HEIGHT;
+            const offCtx = offCanvas.getContext('2d');
+            offCtx.imageSmoothingEnabled = false;
+            offCtx.drawImage(rawImg, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
+
+            finalImage = offCanvas;
+            wasRescaled = true;
+          }
+
+          state.sheetImage = finalImage;
           state.isCustomPng = true;
           const pngLabel = dom.pngStatusLabel || document.getElementById('png-status-label');
           if (pngLabel) {
@@ -30,9 +48,14 @@ export function handleFilesUpload(fileList) {
           renderLogoIcon();
           renderMainCanvas();
           renderFramesCatalog();
-          showToast(`Imagen cargada: ${file.name} (${img.width}×${img.height})`, 'success');
+
+          if (wasRescaled) {
+            showToast(`Imagen reescalada a ${TARGET_WIDTH}×${TARGET_HEIGHT} (original: ${rawImg.width}×${rawImg.height})`, 'success');
+          } else {
+            showToast(`Imagen cargada: ${file.name} (${TARGET_WIDTH}×${TARGET_HEIGHT})`, 'success');
+          }
         };
-        img.src = e.target.result;
+        rawImg.src = e.target.result;
       };
       reader.readAsDataURL(file);
     } else if (file.name.endsWith('.json') || file.type === 'application/json') {
