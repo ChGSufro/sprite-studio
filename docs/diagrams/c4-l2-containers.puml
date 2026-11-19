@@ -1,0 +1,25 @@
+@startuml c4-l2-containers
+!include <C4/C4_Container>
+
+title Diagrama de Contenedores (C4 Nivel 2) - Cuboide Sprite Studio 2D
+
+Person(user, "Usuario (Dev / Artista)", "Interactua con la aplicacion a traves del navegador web")
+
+System_Boundary(c1, "Cuboide Sprite Studio 2D (Browser Runtime)") {
+    Container(spa_app, "Single Page Application (SPA)", "HTML5 / ES6 Vanilla Modules", "Orquesta la UI, eventos de usuario y ciclo de vida de la aplicacion")
+    Container(canvas_engine, "Canvas 2D Rendering Engine", "CanvasRenderingContext2D", "Dibuja fotogramas con filtrado nearest-neighbor en viewport principal y minimapa")
+    Container(memory_store, "In-Memory State Store", "JavaScript Module (state.js)", "Almacena la textura activa, atlas JSON, frame actual y estado de animacion")
+    Container(worker_exporter, "Web Worker Exporter [PROYECTADO]", "JavaScript Web Worker", "Modulo proyectado para renderizar y comprimir secuencias a GIF/APNG en segundo plano")
+}
+
+System_Ext(local_files, "Archivos de Usuario", "Spritesheets (.png) y Atlas (.json)")
+System_Ext(remote_storage, "Almacenamiento Cloud [PROYECTADO]", "Servicio remoto de sincronizacion de proyectos")
+
+Rel(user, spa_app, "Interactua mediante controles UI", "DOM Events")
+Rel(spa_app, memory_store, "Consulta y muta estado global", "Llamadas a funciones en memoria")
+Rel(spa_app, canvas_engine, "Instruye el renderizado de frames", "HTML5 Canvas API")
+Rel(spa_app, local_files, "Carga activos mediante Drag & Drop / Input", "FileReader API")
+Rel(spa_app, worker_exporter, "Envia frames para exportacion [PROYECTADO]", "postMessage API")
+Rel(spa_app, remote_storage, "Persiste configuracion en la nube [PROYECTADO]", "HTTPS / REST")
+
+@enduml
