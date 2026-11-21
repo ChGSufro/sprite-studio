@@ -215,6 +215,81 @@
           </span>
         </div>
       </div>
+
+      <!-- Tarjeta de Composición Modular por Capas (Layer Stacking) -->
+      <div class="bg-ctp-mantle border border-ctp-surface0 rounded-xl p-4 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-ctp-mauve" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+            <h2 class="text-sm font-semibold text-ctp-text">Composición por Capas</h2>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-ctp-mauve/15 text-ctp-mauve border border-ctp-mauve/30">Modular</span>
+          </div>
+
+          <!-- Toggle On/Off de Composición -->
+          <button id="toggle-layers" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border transition flex items-center gap-1.5 bg-ctp-surface0 text-ctp-subtext1 border-ctp-surface1 hover:text-ctp-text" title="Activar/Desactivar motor modular de capas">
+            <span class="w-2 h-2 rounded-full bg-ctp-overlay0 transition-colors" id="layers-status-indicator"></span>
+            <span id="layers-status-text">Inactivo</span>
+          </button>
+        </div>
+
+        <!-- Panel de Control de Capas (Atuendo, Expresiones, FX) -->
+        <div id="layers-panel" class="opacity-50 pointer-events-none transition-all duration-200 flex flex-col gap-3">
+          <!-- Capa 1 y Capa 2: Grid de Selectores -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Capa 1: Expresión Facial -->
+            <div class="flex flex-col gap-1.5">
+              <label for="select-expression" class="text-xs font-medium text-ctp-subtext0 flex items-center justify-between">
+                <span>Capa 1: Expresión</span>
+                <span class="text-[10px] text-ctp-subtext1 font-mono">Rostro</span>
+              </label>
+              <select id="select-expression" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none transition">
+                <option value="happy">Feliz (^ ^)</option>
+                <option value="neutral">Neutral (• •)</option>
+                <option value="sad">Triste</option>
+                <option value="angry">Enojado</option>
+                <option value="confused">Confundido (?)</option>
+                <option value="sleepy">Dormido (Zzz)</option>
+                <option value="wink">Guiño (^_~)</option>
+                <option value="alert">Alerta (!)</option>
+                <option value="off">Apagado</option>
+              </select>
+            </div>
+
+            <!-- Capa 2: Skin / Variante Cromática -->
+            <div class="flex flex-col gap-1.5">
+              <label for="select-skin" class="text-xs font-medium text-ctp-subtext0 flex items-center justify-between">
+                <span>Capa 2: Atuendo (Skin)</span>
+                <span class="text-[10px] text-ctp-subtext1 font-mono">Paleta</span>
+              </label>
+              <select id="select-skin" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none transition">
+                <option value="default">Default Cian (Original)</option>
+                <option value="sunset">Sunset Naranja (Cálido)</option>
+                <option value="amethyst">Amethyst Púrpura (Místico)</option>
+                <option value="emerald">Emerald Verde (Naturaleza)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Capa 3: Opciones FX y Sombras -->
+          <div class="pt-2 border-t border-ctp-surface0/70 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-medium text-ctp-subtext0">Capa 3: FX y Entorno</span>
+            <div class="flex items-center gap-4">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-ctp-text">
+                <input type="checkbox" id="toggle-shadow" checked class="rounded bg-ctp-crust border-ctp-surface1 text-ctp-blue focus:ring-ctp-blue focus:ring-offset-ctp-mantle w-3.5 h-3.5" />
+                <span>Sombra en suelo</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-xs text-ctp-text">
+                <input type="checkbox" id="toggle-fx" checked class="rounded bg-ctp-crust border-ctp-surface1 text-ctp-blue focus:ring-ctp-blue focus:ring-offset-ctp-mantle w-3.5 h-3.5" />
+                <span>Partículas y FX</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- COLUMNA DERECHA: Inspector JSON y Vista Miniatura de Hoja Completa (3 cols) -->

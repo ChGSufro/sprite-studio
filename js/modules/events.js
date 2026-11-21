@@ -6,7 +6,7 @@
  */
 
 import { state } from './state.js';
-import { dom, copyTextToClipboard } from './dom.js';
+import { dom, copyTextToClipboard, showToast } from './dom.js';
 import { renderMainCanvas } from './renderer.js';
 import { renderFramesCatalog, selectFrame } from './catalog.js';
 import { startAnimationLoop, stopAnimationLoop } from './animator.js';
@@ -98,6 +98,73 @@ export function initEventListeners() {
       if (state.activeLoop) {
         startAnimationLoop(state.activeLoop);
       }
+    });
+  }
+
+  // Controles de Composición por Capas (Layer Stacking)
+  if (dom.toggleLayers) {
+    dom.toggleLayers.addEventListener('click', () => {
+      state.layerConfig.enabled = !state.layerConfig.enabled;
+      const isEnabled = state.layerConfig.enabled;
+
+      const indicator = document.getElementById('layers-status-indicator');
+      const label = document.getElementById('layers-status-text');
+
+      if (isEnabled) {
+        dom.toggleLayers.classList.remove('bg-ctp-surface0', 'text-ctp-subtext1', 'border-ctp-surface1');
+        dom.toggleLayers.classList.add('bg-ctp-mauve/20', 'text-ctp-mauve', 'border-ctp-mauve/40');
+        if (indicator) {
+          indicator.classList.remove('bg-ctp-overlay0');
+          indicator.classList.add('bg-ctp-mauve', 'animate-pulse');
+        }
+        if (label) label.textContent = 'Activo';
+        if (dom.layersPanel) {
+          dom.layersPanel.classList.remove('opacity-50', 'pointer-events-none');
+        }
+        showToast('Composición por capas activada', 'info');
+      } else {
+        dom.toggleLayers.classList.add('bg-ctp-surface0', 'text-ctp-subtext1', 'border-ctp-surface1');
+        dom.toggleLayers.classList.remove('bg-ctp-mauve/20', 'text-ctp-mauve', 'border-ctp-mauve/40');
+        if (indicator) {
+          indicator.classList.add('bg-ctp-overlay0');
+          indicator.classList.remove('bg-ctp-mauve', 'animate-pulse');
+        }
+        if (label) label.textContent = 'Inactivo';
+        if (dom.layersPanel) {
+          dom.layersPanel.classList.add('opacity-50', 'pointer-events-none');
+        }
+        showToast('Composición por capas desactivada', 'info');
+      }
+
+      renderMainCanvas();
+    });
+  }
+
+  if (dom.selectExpression) {
+    dom.selectExpression.addEventListener('change', (e) => {
+      state.layerConfig.expression = e.target.value;
+      renderMainCanvas();
+    });
+  }
+
+  if (dom.selectSkin) {
+    dom.selectSkin.addEventListener('change', (e) => {
+      state.layerConfig.skin = e.target.value;
+      renderMainCanvas();
+    });
+  }
+
+  if (dom.toggleShadow) {
+    dom.toggleShadow.addEventListener('change', (e) => {
+      state.layerConfig.showShadow = e.target.checked;
+      renderMainCanvas();
+    });
+  }
+
+  if (dom.toggleFx) {
+    dom.toggleFx.addEventListener('change', (e) => {
+      state.layerConfig.showFx = e.target.checked;
+      renderMainCanvas();
     });
   }
 
