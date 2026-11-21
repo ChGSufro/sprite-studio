@@ -7,6 +7,7 @@
 
 import { state } from './state.js';
 import { dom, mainCtx, minimapCtx, logoCtx } from './dom.js';
+import { renderCompositedFrame } from './compositor.js';
 
 export function updateJsonInspector(frameEntry) {
   const { x, y, w, h } = frameEntry.frame;
@@ -75,11 +76,15 @@ export function renderMainCanvas() {
   // Garantizar interpolación Nearest Neighbor estricta
   mainCtx.imageSmoothingEnabled = false;
 
-  mainCtx.drawImage(
-    state.sheetImage,
-    x, y, w, h,
-    0, 0, targetW, targetH
-  );
+  if (state.layerConfig && state.layerConfig.enabled) {
+    renderCompositedFrame(mainCtx, targetW, targetH, frameEntry, state.layerConfig);
+  } else {
+    mainCtx.drawImage(
+      state.sheetImage,
+      x, y, w, h,
+      0, 0, targetW, targetH
+    );
+  }
 
   // Dibujar cuadrícula de píxeles 1:1 si está activa
   if (state.showGrid && state.zoom >= 2) {
@@ -98,7 +103,8 @@ export function renderMainCanvas() {
   }
 
   if (dom.canvasInfoBadge) {
-    dom.canvasInfoBadge.textContent = `${state.activeFrame} • ${targetW}×${targetH} px (${state.zoom}x)`;
+    const layerSuffix = (state.layerConfig && state.layerConfig.enabled) ? ' • [Capas]' : '';
+    dom.canvasInfoBadge.textContent = `${state.activeFrame} • ${targetW}×${targetH} px (${state.zoom}x)${layerSuffix}`;
   }
   updateJsonInspector(frameEntry);
   renderMinimap();

@@ -20,5 +20,12 @@ export const state = {
   activeLoop: null,
   loopTimer: null,
   loopIndex: 0,
-  fps: 6
+  fps: 6,
+  layerConfig: {
+    enabled: false,
+    expression: 'happy',
+    skin: 'default',
+    showShadow: true,
+    showFx: true
+  }
 };
