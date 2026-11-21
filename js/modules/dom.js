@@ -29,7 +29,13 @@ export const dom = {
   dropZoneMain: null,
   pngStatusLabel: null,
   jsonStatusLabel: null,
-  toastContainer: null
+  toastContainer: null,
+  toggleLayers: null,
+  selectExpression: null,
+  selectSkin: null,
+  toggleShadow: null,
+  toggleFx: null,
+  layersPanel: null
 };
 
 export let mainCtx = null;
@@ -59,6 +65,12 @@ export function initDomReferences() {
   dom.pngStatusLabel = document.getElementById('png-status-label');
   dom.jsonStatusLabel = document.getElementById('json-status-label');
   dom.toastContainer = document.getElementById('toast-container');
+  dom.toggleLayers = document.getElementById('toggle-layers');
+  dom.selectExpression = document.getElementById('select-expression');
+  dom.selectSkin = document.getElementById('select-skin');
+  dom.toggleShadow = document.getElementById('toggle-shadow');
+  dom.toggleFx = document.getElementById('toggle-fx');
+  dom.layersPanel = document.getElementById('layers-panel');
 
   if (dom.mainCanvas) mainCtx = dom.mainCanvas.getContext('2d');
   if (dom.minimapCanvas) minimapCtx = dom.minimapCanvas.getContext('2d');
