@@ -13,6 +13,51 @@ import { renderLogoIcon, renderMainCanvas } from './renderer.js';
 import { renderFramesCatalog } from './catalog.js';
 import { stopAnimationLoop } from './animator.js';
 
+/**
+ * Ajusta o escala las coordenadas del atlas si las dimensiones del atlas
+ * difieren de las dimensiones reales de la imagen cargada.
+ */
+export function synchronizeAtlasWithImage() {
+  if (!state.sheetImage || !state.atlas || !state.atlas.frames) return;
+
+  const imgW = state.sheetImage.width;
+  const imgH = state.sheetImage.height;
+
+  // Determinar el tamaño base de referencia definido en el atlas
+  const metaW = state.atlas.meta?.size?.w || (state.isCustomJson ? imgW : 640);
+  const metaH = state.atlas.meta?.size?.h || (state.isCustomJson ? imgH : 256);
+
+  if (metaW <= 0 || metaH <= 0 || (imgW === metaW && imgH === metaH)) {
+    return;
+  }
+
+  const scaleX = imgW / metaW;
+  const scaleY = imgH / metaH;
+
+  // Escalar proporcionalmente cada fotograma
+  const scaledFrames = {};
+  for (const [key, val] of Object.entries(state.atlas.frames)) {
+    scaledFrames[key] = {
+      ...val,
+      frame: {
+        x: Math.round(val.frame.x * scaleX),
+        y: Math.round(val.frame.y * scaleY),
+        w: Math.round(val.frame.w * scaleX),
+        h: Math.round(val.frame.h * scaleY)
+      }
+    };
+  }
+
+  state.atlas = {
+    ...state.atlas,
+    frames: scaledFrames,
+    meta: {
+      ...state.atlas.meta,
+      size: { w: imgW, h: imgH }
+    }
+  };
+}
+
 export function handleFilesUpload(fileList) {
   Array.from(fileList).forEach(file => {
     if (file.type.startsWith('image/')) {
@@ -20,40 +65,24 @@ export function handleFilesUpload(fileList) {
       reader.onload = (e) => {
         const rawImg = new Image();
         rawImg.onload = () => {
-          const TARGET_WIDTH = 640;
-          const TARGET_HEIGHT = 256;
-
-          let finalImage = rawImg;
-          let wasRescaled = false;
-
-          if (rawImg.width !== TARGET_WIDTH || rawImg.height !== TARGET_HEIGHT) {
-            const offCanvas = document.createElement('canvas');
-            offCanvas.width = TARGET_WIDTH;
-            offCanvas.height = TARGET_HEIGHT;
-            const offCtx = offCanvas.getContext('2d');
-            offCtx.imageSmoothingEnabled = false;
-            offCtx.drawImage(rawImg, 0, 0, TARGET_WIDTH, TARGET_HEIGHT);
-
-            finalImage = offCanvas;
-            wasRescaled = true;
-          }
-
-          state.sheetImage = finalImage;
+          // Mantener la imagen en su resolución original (sin pérdida de calidad)
+          state.sheetImage = rawImg;
           state.isCustomPng = true;
+
           const pngLabel = dom.pngStatusLabel || document.getElementById('png-status-label');
           if (pngLabel) {
             pngLabel.textContent = file.name.slice(0, 16) + (file.name.length > 16 ? '…' : '');
           }
+
+          // Ajustar las coordenadas del atlas a la resolución real de la imagen
+          synchronizeAtlasWithImage();
+
           updateSourceBadge();
           renderLogoIcon();
           renderMainCanvas();
           renderFramesCatalog();
 
-          if (wasRescaled) {
-            showToast(`Imagen reescalada a ${TARGET_WIDTH}×${TARGET_HEIGHT} (original: ${rawImg.width}×${rawImg.height})`, 'success');
-          } else {
-            showToast(`Imagen cargada: ${file.name} (${TARGET_WIDTH}×${TARGET_HEIGHT})`, 'success');
-          }
+          showToast(`Imagen cargada a resolución original: ${rawImg.width}×${rawImg.height} px`, 'success');
         };
         rawImg.src = e.target.result;
       };
@@ -69,12 +98,17 @@ export function handleFilesUpload(fileList) {
           stopAnimationLoop();
           state.atlas = parsed;
           state.isCustomJson = true;
+
           const jsonLabel = dom.jsonStatusLabel || document.getElementById('json-status-label');
           if (jsonLabel) {
             jsonLabel.textContent = file.name.slice(0, 16) + (file.name.length > 16 ? '…' : '');
           }
           const firstKey = Object.keys(parsed.frames)[0];
           if (firstKey) state.activeFrame = firstKey;
+
+          // Si ya hay una imagen cargada, sincronizar las coordenadas del nuevo JSON
+          synchronizeAtlasWithImage();
+
           updateSourceBadge();
           renderMainCanvas();
           renderFramesCatalog();
