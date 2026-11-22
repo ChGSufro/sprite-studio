@@ -132,7 +132,8 @@ export function resetToProceduralDemo() {
   state.sheetImage = generarSpriteSheetProcedural();
   state.isCustomPng = false;
   state.isCustomJson = false;
-  state.activeFrame = 'turnaround_front_0.png';
+  state.activeFrame = Object.keys(state.atlas.frames)[0] || 'base_front.png';
+  state.currentCategory = 'bases';
   const pngLabel = dom.pngStatusLabel || document.getElementById('png-status-label');
   if (pngLabel) pngLabel.textContent = 'Cargar PNG';
   const jsonLabel = dom.jsonStatusLabel || document.getElementById('json-status-label');

@@ -78,8 +78,8 @@
     <section class="lg:col-span-4 bg-ctp-mantle border border-ctp-surface0 rounded-xl flex flex-col overflow-hidden max-h-[calc(100vh-5.5rem)]">
       <div class="p-3.5 border-b border-ctp-surface0 flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-semibold text-ctp-text">Catálogo de Fotogramas</h2>
-          <p class="text-[11px] text-ctp-subtext0">Selecciona una pose o expresión (40 celdas)</p>
+          <h2 class="text-sm font-semibold text-ctp-text">Explorador de Componentes</h2>
+          <p class="text-[11px] text-ctp-subtext0">Poses anatómicas, expresiones y efectos desacoplados</p>
         </div>
         <span id="source-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-ctp-teal/15 text-ctp-teal border border-ctp-teal/30">
           Demo Procedural
@@ -88,17 +88,17 @@
 
       <!-- Pestañas de Categoría -->
       <div id="catalog-tabs" class="flex flex-wrap gap-1 p-2 bg-ctp-crust border-b border-ctp-surface0 text-xs font-medium">
-        <button data-cat="turnaround" class="cat-tab active px-2.5 py-1.5 rounded-lg bg-ctp-blue text-ctp-crust font-semibold transition truncate">
-          Vistas
+        <button data-cat="bases" class="cat-tab active px-2.5 py-1.5 rounded-lg bg-ctp-blue text-ctp-crust font-semibold transition truncate">
+          Poses Base
+        </button>
+        <button data-cat="faces" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
+          Expresiones
+        </button>
+        <button data-cat="fx" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
+          Efectos (FX)
         </button>
         <button data-cat="states" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
-          Estados
-        </button>
-        <button data-cat="emotions" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
-          Emociones
-        </button>
-        <button data-cat="arms" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
-          Brazos
+          Secuencias
         </button>
       </div>
 
@@ -153,7 +153,7 @@
           <!-- Etiqueta flotante de resolución -->
           <div class="absolute bottom-3 left-3 bg-ctp-crust/90 backdrop-blur-sm border border-ctp-surface0 px-2.5 py-1 rounded-md text-[11px] font-mono text-ctp-subtext1 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-ctp-green animate-pulse"></span>
-            <span id="canvas-info-badge">turnaround_front_0.png • 256×256 px (4x)</span>
+            <span id="canvas-info-badge">base_front.png • 256×256 px (4x)</span>
           </div>
 
           <!-- Overlay Drag & Drop -->
@@ -191,18 +191,18 @@
               <div class="text-[10px] text-ctp-subtext0 font-mono">2 frames</div>
             </button>
 
+            <button data-loop="walk" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Caminata</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">4 frames</div>
+            </button>
+
             <button data-loop="turnaround" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
               <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Giro 360°</div>
-              <div class="text-[10px] text-ctp-subtext0 font-mono">8 vistas</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">6 vistas</div>
             </button>
 
-            <button data-loop="processing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Procesando</div>
-              <div class="text-[10px] text-ctp-subtext0 font-mono">3 frames</div>
-            </button>
-
-            <button data-loop="swing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Balanceo</div>
+            <button data-loop="celebration" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Celebración</div>
               <div class="text-[10px] text-ctp-subtext0 font-mono">4 frames</div>
             </button>
           </div>
@@ -295,14 +295,14 @@
           </div>
 
           <!-- Toggle On/Off de Composición -->
-          <button id="toggle-layers" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border transition flex items-center gap-1.5 bg-ctp-surface0 text-ctp-subtext1 border-ctp-surface1 hover:text-ctp-text" title="Activar/Desactivar motor modular de capas">
-            <span class="w-2 h-2 rounded-full bg-ctp-overlay0 transition-colors" id="layers-status-indicator"></span>
-            <span id="layers-status-text">Inactivo</span>
+          <button id="toggle-layers" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border transition flex items-center gap-1.5 bg-ctp-mauve/20 text-ctp-mauve border-ctp-mauve/40" title="Activar/Desactivar motor modular de capas">
+            <span class="w-2 h-2 rounded-full bg-ctp-mauve animate-pulse transition-colors" id="layers-status-indicator"></span>
+            <span id="layers-status-text">Activo</span>
           </button>
         </div>
 
         <!-- Panel de Control de Capas (Atuendo, Expresiones, FX) -->
-        <div id="layers-panel" class="opacity-50 pointer-events-none transition-all duration-200 flex flex-col gap-3">
+        <div id="layers-panel" class="transition-all duration-200 flex flex-col gap-3">
           <!-- Capa 1 y Capa 2: Grid de Selectores -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <!-- Capa 1: Expresión Facial -->
@@ -410,7 +410,7 @@
       <!-- Mini-Mapa de la Hoja Completa (640x256) -->
       <div class="bg-ctp-mantle border border-ctp-surface0 rounded-xl p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <h3 id="atlas-map-title" class="text-xs font-semibold text-ctp-text">Mapa del Atlas (10×4)</h3>
+          <h3 id="atlas-map-title" class="text-xs font-semibold text-ctp-text">Mapa del Atlas Modular</h3>
           <span id="sheet-dimensions" class="text-[10px] font-mono text-ctp-subtext0">640×256 px</span>
         </div>
         <p class="text-[11px] text-ctp-subtext0">Haz clic en cualquier celda para inspeccionarla:</p>

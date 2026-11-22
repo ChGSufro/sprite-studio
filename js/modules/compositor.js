@@ -79,25 +79,39 @@ function getCompositorCanvas(w = 64, h = 64) {
   return { canvas: compCanvas, ctx: compCtx };
 }
 
-function getHeadOffsets(frameKey) {
+export function getHeadOffsets(frameKey) {
   let yOff = 0, xShift = 0, hasFrontFace = true, isIsometric = false;
   if (!frameKey) return { yOff, xShift, hasFrontFace, isIsometric };
 
-  if (frameKey.includes('profile') || frameKey.includes('back') || frameKey.includes('top_down')) {
+  // Vistas sin cara frontal visible
+  if (
+    frameKey.includes('profile') ||
+    frameKey.includes('side') ||
+    frameKey.includes('back') ||
+    frameKey.includes('top')
+  ) {
     hasFrontFace = false;
-  } else if (frameKey.includes('3q_front_left')) {
+  } else if (frameKey.includes('3q_front_left') || frameKey.includes('3ql')) {
     xShift = -1;
-  } else if (frameKey.includes('3q_front_right')) {
+  } else if (frameKey.includes('3q_front_right') || frameKey.includes('3qr')) {
     xShift = 1;
-  } else if (frameKey.includes('isometric')) {
+  } else if (frameKey.includes('isometric') || frameKey.includes('iso')) {
     isIsometric = true;
   }
 
-  if (frameKey === 'state_idle_2.png' || frameKey === 'state_alert_surprise.png' || frameKey === 'state_extra_1.png') {
+  // Desplazamientos verticales según cinemática y respiración
+  if (
+    frameKey.includes('walk_2') ||
+    frameKey.includes('walk_4') ||
+    frameKey.includes('idle_breath') ||
+    frameKey === 'state_idle_2.png' ||
+    frameKey === 'state_alert_surprise.png' ||
+    frameKey === 'state_extra_1.png'
+  ) {
     yOff = -1;
-  } else if (frameKey === 'state_extra_2.png') {
+  } else if (frameKey.includes('crouch') || frameKey === 'state_extra_2.png') {
     yOff = 1;
-  } else if (frameKey === 'state_extra_3.png') {
+  } else if (frameKey.includes('jump') || frameKey === 'state_extra_3.png') {
     yOff = -2;
   }
   return { yOff, xShift, hasFrontFace, isIsometric };
@@ -162,10 +176,8 @@ function renderLayerFace(ctx, expr, headOffsets, skinKey) {
   if (!headOffsets.hasFrontFace) return;
   const { yOff, xShift, isIsometric } = headOffsets;
   const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
-  const faceColor = getFaceSkinBaseColor(skinKey);
 
   if (isIsometric) {
-    px(8, 9 + yOff, 9, 10, faceColor);
     const isHappy = expr === 'happy' || expr === 'wink';
     px(10, 13 + yOff, 2, isHappy ? 1 : 2, PAL.outline);
     px(14, 13 + yOff, 2, isHappy ? 1 : 2, PAL.outline);
@@ -174,10 +186,6 @@ function renderLayerFace(ctx, expr, headOffsets, skinKey) {
   }
 
   const fx = xShift * 2;
-  const bodyX = xShift !== 0 ? 9 : 8;
-  const bodyW = xShift !== 0 ? 14 : 16;
-  px(bodyX + 2, 11 + yOff, bodyW - 4, 8, faceColor);
-
   const drawFace = FACES[expr] || FACES.neutral;
   drawFace(px, fx, yOff);
 }
@@ -256,15 +264,23 @@ export function renderCompositedFrame(targetCtx, targetW, targetH, frameEntry, o
   };
 
   const frame = frameEntry.frame;
-  const { canvas: offCanvas, ctx: offCtx } = getCompositorCanvas(frame.w, frame.h);
+  const frameKey = state.activeFrame || '';
 
+  // Si se está inspeccionando una expresión o FX directamente, se dibuja aislado
+  if (frameKey.startsWith('face_') || frameKey.startsWith('fx_')) {
+    targetCtx.imageSmoothingEnabled = false;
+    targetCtx.drawImage(state.sheetImage, frame.x, frame.y, frame.w, frame.h, 0, 0, targetW, targetH);
+    return state.sheetImage;
+  }
+
+  const { canvas: offCanvas, ctx: offCtx } = getCompositorCanvas(frame.w, frame.h);
   offCtx.clearRect(0, 0, frame.w, frame.h);
 
-  // Capa 0: Base / Anatomía
+  // Capa 0: Base / Anatomía limpia
   offCtx.drawImage(state.sheetImage, frame.x, frame.y, frame.w, frame.h, 0, 0, frame.w, frame.h);
 
   // Capa 1: Rostro y Expresiones
-  const headOffsets = getHeadOffsets(state.activeFrame);
+  const headOffsets = getHeadOffsets(frameKey);
   if (cfg.expression && EXPRESSIONS.includes(cfg.expression)) {
     renderLayerFace(offCtx, cfg.expression, headOffsets, cfg.skin);
   }
