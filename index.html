@@ -35,6 +35,24 @@
       </div>
     </div>
 
+    <!-- Selector y Gestión de Personajes (Multi-Character Studio) -->
+    <div class="flex items-center gap-2 bg-ctp-crust p-1.5 rounded-xl border border-ctp-surface0">
+      <label for="select-active-character" class="text-xs font-semibold text-ctp-subtext0 px-1 hidden md:inline">Personaje:</label>
+      <select id="select-active-character" class="bg-ctp-surface0 border border-ctp-surface1 rounded-lg px-2.5 py-1 text-xs font-semibold text-ctp-text focus:border-ctp-blue focus:outline-none transition">
+        <!-- Rellenado dinámicamente con Cuboide, Minibot, etc. -->
+      </select>
+      <button id="btn-new-character" type="button" title="Crear nuevo personaje" class="px-2.5 py-1 rounded-lg bg-ctp-blue text-ctp-crust hover:bg-ctp-blue/90 text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+        <span>+ Nuevo</span>
+      </button>
+      <button id="btn-export-character" type="button" title="Exportar manifiesto de personaje (.character.json)" class="px-2 py-1 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-ctp-subtext1 hover:text-ctp-text text-xs font-medium transition flex items-center gap-1">
+        <span>Exportar</span>
+      </button>
+      <label id="btn-import-character" title="Importar manifiesto de personaje (.character.json)" class="cursor-pointer px-2 py-1 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-ctp-subtext1 hover:text-ctp-text text-xs font-medium transition flex items-center gap-1">
+        <span>Importar</span>
+        <input type="file" id="input-import-character" accept=".json,.character.json" class="hidden" />
+      </label>
+    </div>
+
     <!-- Carga de archivos PNG y JSON -->
     <div class="flex flex-wrap items-center gap-2">
       <!-- Botón Cargar PNG -->
@@ -550,6 +568,76 @@
     </section>
 
   </main>
+
+  <!-- Modal Accesible: Crear Nuevo Personaje -->
+  <div id="modal-new-character" role="dialog" aria-modal="true" aria-labelledby="modal-new-char-title" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ctp-crust/80 backdrop-blur-sm hidden">
+    <div class="bg-ctp-mantle border border-ctp-surface0 rounded-2xl shadow-2xl max-w-md w-full p-5 flex flex-col gap-4 text-ctp-text">
+      <div class="flex items-center justify-between border-b border-ctp-surface0 pb-3">
+        <h3 id="modal-new-char-title" class="text-sm font-bold text-ctp-text flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-ctp-blue inline-block"></span>
+          Crear Nuevo Personaje
+        </h3>
+        <button id="btn-close-modal-char" type="button" aria-label="Cerrar modal" class="text-ctp-subtext0 hover:text-ctp-text text-lg leading-none">&times;</button>
+      </div>
+
+      <form id="form-new-character" class="flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="new-char-id" class="text-xs font-semibold text-ctp-subtext0">ID Único</label>
+            <input id="new-char-id" type="text" required placeholder="ej. heroe_pixel" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="new-char-name" class="text-xs font-semibold text-ctp-subtext0">Nombre Público</label>
+            <input id="new-char-name" type="text" required placeholder="ej. Héroe Pixel" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="new-char-width" class="text-xs font-semibold text-ctp-subtext0">Ancho Celda (px)</label>
+            <input id="new-char-width" type="number" min="8" max="256" step="8" value="64" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="new-char-height" class="text-xs font-semibold text-ctp-subtext0">Alto Celda (px)</label>
+            <input id="new-char-height" type="number" min="8" max="256" step="8" value="64" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="new-char-head-x" class="text-xs font-semibold text-ctp-subtext0">Anclaje Cabeza X</label>
+            <input id="new-char-head-x" type="number" value="32" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="new-char-head-y" class="text-xs font-semibold text-ctp-subtext0">Anclaje Cabeza Y</label>
+            <input id="new-char-head-y" type="number" value="20" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="new-char-type" class="text-xs font-semibold text-ctp-subtext0">Tipo de Recurso</label>
+          <select id="new-char-type" class="bg-ctp-crust border border-ctp-surface0 rounded-lg px-2.5 py-1.5 text-xs text-ctp-text focus:border-ctp-blue focus:outline-none">
+            <option value="procedural">Plantilla Procedural (Cuboide)</option>
+            <option value="texture">Textura Propia (Cargar PNG)</option>
+          </select>
+        </div>
+
+        <div id="new-char-texture-container" class="flex flex-col gap-1 hidden">
+          <label for="new-char-file" class="text-xs font-semibold text-ctp-subtext0">Hoja de Sprites (PNG)</label>
+          <input id="new-char-file" type="file" accept="image/png,image/webp" class="text-xs text-ctp-subtext0 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-ctp-surface0 file:text-ctp-text hover:file:bg-ctp-surface1" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-ctp-surface0">
+          <button id="btn-cancel-new-char" type="button" class="px-3 py-1.5 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 text-ctp-subtext0 hover:text-ctp-text text-xs font-medium transition">
+            Cancelar
+          </button>
+          <button id="btn-save-new-char" type="submit" class="px-3.5 py-1.5 rounded-lg bg-ctp-blue hover:bg-ctp-blue/90 text-ctp-crust text-xs font-semibold transition shadow-sm">
+            Crear Personaje
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Lógica de la Aplicación -->
   <script type="module" src="js/app.js"></script>
