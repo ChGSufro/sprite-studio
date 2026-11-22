@@ -42,7 +42,7 @@ El renderizado de cada cuadro se realiza superponiendo capas independientes orde
 | Capa | Identificador | Responsabilidad Tecnica | Dependencia de Anclaje |
 | :--- | :--- | :--- | :--- |
 | **0** | `base` | Define la cinematica corporal en cada ciclo (`idle`, `walk`, `run`) y direccion (`down`, `side`, `up`). | Punto de anclaje base $(X_{\text{base}}, Y_{\text{base}})$ en los pies. |
-| **1** | `face` | Define rasgos faciales segun la emocion (`neutral`, `happy`, `angry`, `surprised`). | Anclaje relativo a la cabeza $(X_{\text{head}}, Y_{\text{head}})$. |
+| **1** | `face` | Define rasgos faciales segun la emocion (`neutral`, `happy`, `sad`, `angry`, `confused`, `sleepy`, `wink`, `alert`, `off`). | Anclaje relativo a la cabeza $(X_{\text{head}}, Y_{\text{head}})$. |
 | **2** | `skin` | Variaciones esteticas o atuendos adaptados a la base anatomica. | Coordenadas exactas de la capa `base`. |
 | **3** | `fx` | Efectos visuales generados en fotogramas especificos del ciclo. | Coordenadas del frame o anclaje relativo a la accion. |
 
@@ -145,7 +145,21 @@ Contrato de configuracion JSON para la definicion modular:
 
 ---
 
-## 6. Registro de Decisiones de Arquitectura (ADR)
+## 6. Modulos del Sistema y Capacidades Operativas
+
+| Modulo | Responsabilidad | Capacidades Operativas |
+| :--- | :--- | :--- |
+| `compositor.js` | Motor de composicion por capas | Superposicion en memoria de base, rostro, skin cromatica y efectos FX. |
+| `slicer.js` | Calibrador geometrico de atlas | Particion $N \times M$ con offsets, espaciados y proyeccion de guias en minimapa. |
+| `chroma.js` | Supresion de fondos solidos | Algoritmo euclidiano 3D sobre `ImageData` con tolerancia regulable. |
+| `animator.js` | Motor de bucles y secuencias | Bucles predefinidos y personalizados con modos `loop`, `pingpong` y `oneshot`. |
+| `exporter.js` | Generacion de entregables | Descarga de spritesheets PNG transparentes y atlas JSON estandar. |
+| `procedural.js` | Generador determinista base | Plantilla Cero ("Cuboide") de 40 celdas como base y suite de pruebas. |
+| `renderer.js` | Dibujo en Canvas 2D | Visualizacion nearest-neighbor 1x a 6x con grilla y minimapa. |
+
+---
+
+## 7. Registro de Decisiones de Arquitectura (ADR)
 
 ### ADR-0001: Adopcion de Modular Sprite Stacking y Runtime Vanilla ES6
 
@@ -154,7 +168,7 @@ Contrato de configuracion JSON para la definicion modular:
 * **Decisores:** @christian-gajardo
 
 #### Contexto
-El prototipo inicial utilizaba una matriz fija de 10x4 y un dibujo integrado monolítico. Esto generaba rigidez para experimentar con nuevas posturas, gestos y efectos sin redibujar todas las combinaciones posibles.
+El prototipo inicial utilizaba una matriz fija de 10x4 y un dibujo integrado monolitico. Esto generaba rigidez para experimentar con nuevas posturas, gestos y efectos sin redibujar todas las combinaciones posibles.
 
 #### Opciones Evaluadas
 1. Mantener matriz estandar TexturePacker con un solo canvas por frame completo.
@@ -165,5 +179,5 @@ El prototipo inicial utilizaba una matriz fija de 10x4 y un dibujo integrado mon
 Implementar la opcion 3: arquitectura de composicion por capas en memoria manteniendo ejecucion directa en el navegador sin dependencias de transpilacion.
 
 #### Consecuencias
-* **Positivas:** Reutilizacion de animaciones base, combinatoria dinamica de expresiones y arranque veloz sin tooling pesado.
+* **Positivas:** Reutilizacion de animaciones base, combinatoria dinamica de expresiones, bucles personalizados y arranque veloz sin tooling pesado.
 * **Trade-offs:** Requiere calculo de offsets relativos de anclaje y gestion de buffers intermedios en memoria.
