@@ -12,6 +12,7 @@ import { generarSpriteSheetProcedural } from './procedural.js';
 import { renderLogoIcon, renderMainCanvas } from './renderer.js';
 import { renderFramesCatalog } from './catalog.js';
 import { stopAnimationLoop } from './animator.js';
+import { getCharacter, generateCharacterSpriteSheet } from './characterRegistry.js';
 
 /**
  * Ajusta o escala las coordenadas del atlas si las dimensiones del atlas
@@ -126,22 +127,43 @@ export function handleFilesUpload(fileList) {
   });
 }
 
-export function resetToProceduralDemo() {
+export function applyActiveCharacter(charId) {
   stopAnimationLoop();
-  state.atlas = JSON.parse(JSON.stringify(DEFAULT_ATLAS_JSON));
-  state.sheetImage = generarSpriteSheetProcedural();
-  state.isCustomPng = false;
-  state.isCustomJson = false;
-  state.activeFrame = Object.keys(state.atlas.frames)[0] || 'base_front.png';
-  state.currentCategory = 'bases';
+  const char = getCharacter(charId);
+  state.activeCharacterId = char.id;
+  state.atlas = JSON.parse(JSON.stringify(char.atlas || DEFAULT_ATLAS_JSON));
+  const sheet = generateCharacterSpriteSheet(char);
+
+  const onSheetReady = (imgOrCanvas) => {
+    state.sheetImage = imgOrCanvas;
+    state.isCustomPng = char.sources?.type !== 'procedural';
+    state.isCustomJson = false;
+    state.activeFrame = Object.keys(state.atlas.frames)[0] || 'base_front.png';
+    state.currentCategory = 'bases';
+
+    if (dom.selectActiveCharacter) {
+      dom.selectActiveCharacter.value = char.id;
+    }
+    updateSourceBadge();
+    updateHeaderIndicators();
+    renderLogoIcon();
+    renderMainCanvas();
+    renderFramesCatalog();
+    showToast(`Personaje activo: ${char.name}`, 'info');
+  };
+
+  if (sheet instanceof HTMLCanvasElement || (sheet.complete && sheet.naturalWidth > 0)) {
+    onSheetReady(sheet);
+  } else {
+    sheet.onload = () => onSheetReady(sheet);
+    sheet.onerror = () => showToast(`Error al cargar textura de ${char.name}`, 'error');
+  }
+}
+
+export function resetToProceduralDemo() {
+  applyActiveCharacter('cuboide');
   const pngLabel = dom.pngStatusLabel || document.getElementById('png-status-label');
   if (pngLabel) pngLabel.textContent = 'Cargar PNG';
   const jsonLabel = dom.jsonStatusLabel || document.getElementById('json-status-label');
   if (jsonLabel) jsonLabel.textContent = 'Cargar JSON';
-  updateSourceBadge();
-  updateHeaderIndicators();
-  renderLogoIcon();
-  renderMainCanvas();
-  renderFramesCatalog();
-  showToast('Sprite Sheet procedural restaurado', 'info');
 }

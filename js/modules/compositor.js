@@ -6,7 +6,7 @@
  * ============================================================================
  */
 
-import { state } from './state.js';
+import { state, getActiveCharacter } from './state.js';
 
 export const SKIN_PALETTES = {
   default: { id: 'default', name: 'Default Cian' },
@@ -175,7 +175,10 @@ const FACES = {
 function renderLayerFace(ctx, expr, headOffsets, skinKey) {
   if (!headOffsets.hasFrontFace) return;
   const { yOff, xShift, isIsometric } = headOffsets;
-  const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * 2, y * 2, w * 2, h * 2); };
+  const char = getActiveCharacter();
+  const cellW = char?.meta?.dimensions?.width || 64;
+  const scale = cellW <= 32 ? 1 : 2;
+  const px = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(x * scale, y * scale, w * scale, h * scale); };
 
   if (isIsometric) {
     const isHappy = expr === 'happy' || expr === 'wink';
@@ -218,14 +221,16 @@ function renderLayerSkin(ctx, w, h, skinKey) {
 }
 
 function renderLayerFx(ctx, w, h, showShadow, showFx, expr) {
+  const scale = w <= 32 ? 0.5 : 1;
   if (showShadow) {
     ctx.save();
     ctx.globalCompositeOperation = 'destination-over';
     ctx.fillStyle = 'rgba(13, 27, 42, 0.42)';
-    ctx.fillRect(20, 52, 24, 2);
-    ctx.fillRect(16, 54, 32, 2);
-    ctx.fillRect(18, 56, 28, 2);
-    ctx.fillRect(24, 58, 16, 2);
+    const sy = Math.round(h * 0.82);
+    ctx.fillRect(Math.round(w * 0.31), sy, Math.round(w * 0.38), 2);
+    ctx.fillRect(Math.round(w * 0.25), sy + 2, Math.round(w * 0.5), 2);
+    ctx.fillRect(Math.round(w * 0.28), sy + 4, Math.round(w * 0.44), 2);
+    ctx.fillRect(Math.round(w * 0.37), sy + 6, Math.round(w * 0.26), 2);
     ctx.restore();
   }
 
@@ -234,20 +239,20 @@ function renderLayerFx(ctx, w, h, showShadow, showFx, expr) {
     ctx.globalCompositeOperation = 'source-over';
     const dust = 'rgba(166, 173, 200, 0.65)';
     ctx.fillStyle = dust;
-    ctx.fillRect(8, 52, 4, 2); ctx.fillRect(12, 50, 4, 2); ctx.fillRect(10, 48, 2, 2);
-    ctx.fillRect(52, 52, 4, 2); ctx.fillRect(48, 50, 4, 2); ctx.fillRect(52, 48, 2, 2);
+    const dy = Math.round(h * 0.81);
+    ctx.fillRect(Math.round(w * 0.12), dy, Math.round(4 * scale), 2);
+    ctx.fillRect(Math.round(w * 0.18), dy - 2, Math.round(4 * scale), 2);
+    ctx.fillRect(Math.round(w * 0.81), dy, Math.round(4 * scale), 2);
+    ctx.fillRect(Math.round(w * 0.75), dy - 2, Math.round(4 * scale), 2);
 
     if (expr === 'happy') {
       ctx.fillStyle = '#f9e2af';
-      ctx.fillRect(6, 14, 2, 2); ctx.fillRect(5, 15, 4, 2); ctx.fillRect(6, 17, 2, 2);
-      ctx.fillRect(54, 18, 2, 2); ctx.fillRect(53, 19, 4, 2); ctx.fillRect(54, 21, 2, 2);
+      ctx.fillRect(Math.round(w * 0.09), Math.round(h * 0.22), 2, 2);
+      ctx.fillRect(Math.round(w * 0.84), Math.round(h * 0.28), 2, 2);
     } else if (expr === 'alert') {
       ctx.fillStyle = '#f38ba8';
-      ctx.fillRect(10, 2, 2, 4); ctx.fillRect(52, 2, 2, 4);
-    } else if (expr === 'sleepy') {
-      ctx.fillStyle = '#cdd6f4';
-      ctx.font = 'bold 8px monospace'; ctx.fillText('z', 50, 14);
-      ctx.font = 'bold 10px monospace'; ctx.fillText('Z', 54, 8);
+      ctx.fillRect(Math.round(w * 0.15), Math.round(h * 0.03), 2, 4);
+      ctx.fillRect(Math.round(w * 0.81), Math.round(h * 0.03), 2, 4);
     }
     ctx.restore();
   }

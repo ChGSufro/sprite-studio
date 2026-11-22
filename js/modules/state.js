@@ -6,8 +6,10 @@
  */
 
 import { DEFAULT_ATLAS_JSON } from './constants.js';
+import { getCharacter } from './characterRegistry.js';
 
 export const state = {
+  activeCharacterId: 'cuboide',
   atlas: JSON.parse(JSON.stringify(DEFAULT_ATLAS_JSON)),
   sheetImage: null,
   isCustomPng: false,
@@ -53,3 +55,8 @@ export const state = {
     direction: 1
   }
 };
+
+export function getActiveCharacter() {
+  return getCharacter(state.activeCharacterId);
+}
+

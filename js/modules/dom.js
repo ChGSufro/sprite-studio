@@ -6,6 +6,7 @@
  */
 
 import { state } from './state.js';
+import { listCharacters } from './characterRegistry.js';
 
 export const dom = {
   mainCanvas: null,
@@ -67,7 +68,25 @@ export const dom = {
   atlasMapTitle: null,
   catalogTabs: null,
   cuboidePresetLoopsContainer: null,
-  cuboidePresetNotice: null
+  cuboidePresetNotice: null,
+  selectActiveCharacter: null,
+  btnNewCharacter: null,
+  btnExportCharacter: null,
+  btnImportCharacter: null,
+  inputImportCharacter: null,
+  modalNewCharacter: null,
+  btnCloseModalChar: null,
+  btnCancelNewChar: null,
+  formNewCharacter: null,
+  newCharId: null,
+  newCharName: null,
+  newCharWidth: null,
+  newCharHeight: null,
+  newCharHeadX: null,
+  newCharHeadY: null,
+  newCharType: null,
+  newCharTextureContainer: null,
+  newCharFile: null
 };
 
 export let mainCtx = null;
@@ -105,6 +124,45 @@ export function initPhase234DomReferences() {
 
   dom.btnExportPng = document.getElementById('btn-export-png');
   dom.btnExportJson = document.getElementById('btn-export-json');
+}
+
+export function initCharacterDomReferences() {
+  dom.selectActiveCharacter = document.getElementById('select-active-character');
+  dom.btnNewCharacter = document.getElementById('btn-new-character');
+  dom.btnExportCharacter = document.getElementById('btn-export-character');
+  dom.btnImportCharacter = document.getElementById('btn-import-character');
+  dom.inputImportCharacter = document.getElementById('input-import-character');
+  dom.modalNewCharacter = document.getElementById('modal-new-character');
+  dom.btnCloseModalChar = document.getElementById('btn-close-modal-char');
+  dom.btnCancelNewChar = document.getElementById('btn-cancel-new-char');
+  dom.formNewCharacter = document.getElementById('form-new-character');
+  dom.newCharId = document.getElementById('new-char-id');
+  dom.newCharName = document.getElementById('new-char-name');
+  dom.newCharWidth = document.getElementById('new-char-width');
+  dom.newCharHeight = document.getElementById('new-char-height');
+  dom.newCharHeadX = document.getElementById('new-char-head-x');
+  dom.newCharHeadY = document.getElementById('new-char-head-y');
+  dom.newCharType = document.getElementById('new-char-type');
+  dom.newCharTextureContainer = document.getElementById('new-char-texture-container');
+  dom.newCharFile = document.getElementById('new-char-file');
+}
+
+export function populateCharacterDropdown() {
+  const select = dom.selectActiveCharacter || document.getElementById('select-active-character');
+  if (!select) return;
+  const characters = listCharacters();
+  select.innerHTML = '';
+  characters.forEach(char => {
+    const opt = document.createElement('option');
+    opt.value = char.id;
+    const w = char.meta?.dimensions?.width || 64;
+    const h = char.meta?.dimensions?.height || 64;
+    opt.textContent = `${char.name} (${w}×${h} px)`;
+    if (char.id === state.activeCharacterId) {
+      opt.selected = true;
+    }
+    select.appendChild(opt);
+  });
 }
 
 export function initDomReferences() {
@@ -147,6 +205,8 @@ export function initDomReferences() {
   if (dom.logoCanvas) logoCtx = dom.logoCanvas.getContext('2d');
 
   initPhase234DomReferences();
+  initCharacterDomReferences();
+  populateCharacterDropdown();
 }
 
 export function showToast(mensaje, tipo = 'info') {

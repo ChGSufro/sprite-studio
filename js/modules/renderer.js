@@ -5,7 +5,7 @@
  * ============================================================================
  */
 
-import { state } from './state.js';
+import { state, getActiveCharacter } from './state.js';
 import { dom, mainCtx, minimapCtx, logoCtx } from './dom.js';
 import { renderCompositedFrame } from './compositor.js';
 import { drawSlicerGuides } from './slicer.js';
@@ -84,9 +84,12 @@ export function renderMinimap() {
 
 export function renderLogoIcon() {
   if (!state.sheetImage || !dom.logoCanvas || !logoCtx) return;
+  const char = getActiveCharacter();
+  const w = char?.meta?.dimensions?.width || 64;
+  const h = char?.meta?.dimensions?.height || 64;
   logoCtx.clearRect(0, 0, 32, 32);
   logoCtx.imageSmoothingEnabled = false;
-  logoCtx.drawImage(state.sheetImage, 0, 0, 64, 64, 0, 0, 32, 32);
+  logoCtx.drawImage(state.sheetImage, 0, 0, w, h, 0, 0, 32, 32);
 }
 
 export function renderMainCanvas() {
