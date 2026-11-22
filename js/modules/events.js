@@ -6,14 +6,15 @@
  */
 
 import { state } from './state.js';
-import { dom, copyTextToClipboard, showToast } from './dom.js';
+import { dom, copyTextToClipboard, showToast, populateCharacterDropdown } from './dom.js';
 import { renderMainCanvas } from './renderer.js';
 import { renderFramesCatalog, selectFrame } from './catalog.js';
 import { startAnimationLoop, stopAnimationLoop, initLoopBuilderEvents } from './animator.js';
-import { handleFilesUpload, resetToProceduralDemo } from './loader.js';
+import { handleFilesUpload, resetToProceduralDemo, applyActiveCharacter } from './loader.js';
 import { initSlicerEvents } from './slicer.js';
 import { initChromaEvents } from './chroma.js';
 import { initExporterEvents } from './exporter.js';
+import { createCustomCharacter, exportCharacterJson, importCharacterJson } from './characterRegistry.js';
 
 export function initEventListeners() {
   // Pestañas de categorías
@@ -263,4 +264,119 @@ export function initEventListeners() {
   initChromaEvents();
   initLoopBuilderEvents();
   initExporterEvents();
+  initCharacterEvents();
+}
+
+function handleNewCharacterSubmit(e) {
+  e.preventDefault();
+  const id = dom.newCharId?.value;
+  const name = dom.newCharName?.value;
+  const width = parseInt(dom.newCharWidth?.value, 10);
+  const height = parseInt(dom.newCharHeight?.value, 10);
+  const headAnchorX = parseInt(dom.newCharHeadX?.value, 10);
+  const headAnchorY = parseInt(dom.newCharHeadY?.value, 10);
+  const sourceType = dom.newCharType?.value || 'procedural';
+
+  const finalize = (baseTexture = null) => {
+    try {
+      const created = createCustomCharacter({
+        id, name, width, height, headAnchorX, headAnchorY, sourceType, baseTexture
+      });
+      populateCharacterDropdown();
+      applyActiveCharacter(created.id);
+      dom.modalNewCharacter?.classList.add('hidden');
+      dom.formNewCharacter?.reset();
+      dom.newCharTextureContainer?.classList.add('hidden');
+      showToast(`Personaje "${created.name}" creado con éxito`, 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const file = dom.newCharFile?.files?.[0];
+  if (sourceType === 'texture' && file) {
+    const reader = new FileReader();
+    reader.onload = (evt) => finalize(evt.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    finalize(null);
+  }
+}
+
+function initCharacterSelectionEvents() {
+  if (dom.selectActiveCharacter) {
+    dom.selectActiveCharacter.addEventListener('change', (e) => {
+      applyActiveCharacter(e.target.value);
+    });
+  }
+}
+
+function initCharacterModalEvents() {
+  if (dom.btnNewCharacter) {
+    dom.btnNewCharacter.addEventListener('click', () => {
+      dom.modalNewCharacter?.classList.remove('hidden');
+      dom.newCharId?.focus();
+    });
+  }
+
+  const closeModal = () => {
+    dom.modalNewCharacter?.classList.add('hidden');
+    dom.formNewCharacter?.reset();
+    dom.newCharTextureContainer?.classList.add('hidden');
+  };
+
+  dom.btnCloseModalChar?.addEventListener('click', closeModal);
+  dom.btnCancelNewChar?.addEventListener('click', closeModal);
+
+  if (dom.newCharType) {
+    dom.newCharType.addEventListener('change', (e) => {
+      const isTex = e.target.value === 'texture';
+      dom.newCharTextureContainer?.classList.toggle('hidden', !isTex);
+    });
+  }
+
+  if (dom.formNewCharacter) {
+    dom.formNewCharacter.addEventListener('submit', handleNewCharacterSubmit);
+  }
+}
+
+function initCharacterTransferEvents() {
+  if (dom.btnExportCharacter) {
+    dom.btnExportCharacter.addEventListener('click', () => {
+      const jsonStr = exportCharacterJson(state.activeCharacterId);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.activeCharacterId}.character.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Personaje "${state.activeCharacterId}" exportado`, 'success');
+    });
+  }
+
+  if (dom.inputImportCharacter) {
+    dom.inputImportCharacter.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const imported = importCharacterJson(evt.target.result);
+          populateCharacterDropdown();
+          applyActiveCharacter(imported.id);
+          showToast(`Personaje "${imported.name}" importado`, 'success');
+        } catch (err) {
+          showToast(`Error al importar: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+}
+
+export function initCharacterEvents() {
+  initCharacterSelectionEvents();
+  initCharacterModalEvents();
+  initCharacterTransferEvents();
 }
