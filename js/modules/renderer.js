@@ -12,18 +12,42 @@ import { drawSlicerGuides } from './slicer.js';
 
 export function updateJsonInspector(frameEntry) {
   const { x, y, w, h } = frameEntry.frame;
-  dom.statX.textContent = x;
-  dom.statY.textContent = y;
-  dom.statW.textContent = w;
-  dom.statH.textContent = h;
+  if (dom.statX) dom.statX.textContent = x;
+  if (dom.statY) dom.statY.textContent = y;
+  if (dom.statW) dom.statW.textContent = w;
+  if (dom.statH) dom.statH.textContent = h;
 
   const formattedJson = JSON.stringify({ [state.activeFrame]: frameEntry }, null, 2);
-  dom.jsonPreview.textContent = formattedJson;
+  if (dom.jsonPreview) dom.jsonPreview.textContent = formattedJson;
 
-  dom.jsSnippet.textContent =
+  if (dom.jsSnippet) {
+    if (state.layerConfig && state.layerConfig.enabled) {
+      const expr = state.layerConfig.expression || 'happy';
+      const skin = state.layerConfig.skin || 'default';
+      const showShadow = state.layerConfig.showShadow !== false;
+      const showFx = state.layerConfig.showFx !== false;
+
+      dom.jsSnippet.textContent =
+`// Composición multicapa en Canvas 2D
+const { x, y, w, h } = atlas.frames["${state.activeFrame}"].frame;
+ctx.imageSmoothingEnabled = false;
+
+// 1. Capa Base (Anatomía)
+ctx.drawImage(sheet, x, y, w, h, 0, 0, 256, 256);
+
+// 2. Capa Rostro (Expresión y offset de cabeza)
+const headOffsets = getHeadOffsets("${state.activeFrame}");
+renderLayerFace(ctx, "${expr}", headOffsets, "${skin}");
+
+// 3. Capa Sombras y Efectos
+renderLayerFx(ctx, 256, 256, ${showShadow}, ${showFx}, "${expr}");`;
+    } else {
+      dom.jsSnippet.textContent =
 `const { x, y, w, h } = atlas.frames["${state.activeFrame}"].frame;
 ctx.imageSmoothingEnabled = false;
 ctx.drawImage(sheet, x, y, w, h, 0, 0, 256, 256);`;
+    }
+  }
 }
 
 export function renderMinimap() {
