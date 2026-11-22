@@ -6,7 +6,7 @@
  */
 
 import { state } from './state.js';
-import { dom, showToast, updateSourceBadge } from './dom.js';
+import { dom, showToast, updateSourceBadge, updateHeaderIndicators } from './dom.js';
 import { DEFAULT_ATLAS_JSON } from './constants.js';
 import { generarSpriteSheetProcedural } from './procedural.js';
 import { renderLogoIcon, renderMainCanvas } from './renderer.js';
@@ -78,6 +78,7 @@ export function handleFilesUpload(fileList) {
           synchronizeAtlasWithImage();
 
           updateSourceBadge();
+          updateHeaderIndicators();
           renderLogoIcon();
           renderMainCanvas();
           renderFramesCatalog();
@@ -110,6 +111,7 @@ export function handleFilesUpload(fileList) {
           synchronizeAtlasWithImage();
 
           updateSourceBadge();
+          updateHeaderIndicators();
           renderMainCanvas();
           renderFramesCatalog();
           showToast(`Atlas JSON cargado (${Object.keys(parsed.frames).length} frames)`, 'success');
@@ -136,6 +138,7 @@ export function resetToProceduralDemo() {
   const jsonLabel = dom.jsonStatusLabel || document.getElementById('json-status-label');
   if (jsonLabel) jsonLabel.textContent = 'Cargar JSON';
   updateSourceBadge();
+  updateHeaderIndicators();
   renderLogoIcon();
   renderMainCanvas();
   renderFramesCatalog();
