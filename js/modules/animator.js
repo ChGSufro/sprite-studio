@@ -9,7 +9,7 @@
 import { state } from './state.js';
 import { dom, showToast } from './dom.js';
 import { ANIMATION_LOOPS } from './constants.js';
-import { selectFrame, registerStopAnimationCallback } from './catalog.js';
+import { selectFrame, registerStopAnimationCallback, registerStartAnimationCallback, renderFramesCatalog } from './catalog.js';
 
 let customLoopQueueRenderer = null;
 
@@ -34,6 +34,9 @@ export function stopAnimationLoop() {
     btnPlayCustom.classList.remove('bg-ctp-green', 'text-ctp-crust');
     btnPlayCustom.classList.add('bg-ctp-blue', 'text-ctp-crust');
     btnPlayCustom.textContent = 'Reproducir';
+  }
+  if (state.currentCategory === 'states') {
+    renderFramesCatalog();
   }
 }
 
@@ -88,6 +91,10 @@ export function startAnimationLoop(loopName) {
     }
   });
 
+  if (state.currentCategory === 'states') {
+    renderFramesCatalog();
+  }
+
   const tick = () => {
     const frameKey = validFrames[state.loopIndex];
     selectFrame(frameKey);
@@ -97,6 +104,8 @@ export function startAnimationLoop(loopName) {
   tick();
   state.loopTimer = setInterval(tick, 1000 / state.fps);
 }
+
+registerStartAnimationCallback(startAnimationLoop);
 
 export function startCustomAnimationLoop() {
   const frames = state.customLoop.frames.filter(f => state.atlas.frames[f]);

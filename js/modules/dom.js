@@ -229,6 +229,11 @@ export function updatePresetLoopsVisibility() {
 
   const allKeys = Object.keys(state.atlas?.frames || {});
   const hasCuboide = allKeys.some(k =>
+    k.startsWith('base_') ||
+    k.startsWith('face_') ||
+    k.startsWith('fx_') ||
+    k.startsWith('walk_') ||
+    k.startsWith('arm_') ||
     k.startsWith('turnaround_') ||
     k.startsWith('state_') ||
     k.startsWith('emotion_') ||

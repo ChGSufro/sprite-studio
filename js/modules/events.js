@@ -203,7 +203,20 @@ export function initEventListeners() {
 
       if (foundKey) {
         stopAnimationLoop();
-        selectFrame(foundKey);
+        if (foundKey.startsWith('face_')) {
+          const exprId = foundKey.replace('face_', '').replace('.png', '');
+          state.layerConfig.expression = exprId;
+          state.layerConfig.enabled = true;
+          if (dom.selectExpression) dom.selectExpression.value = exprId;
+          if (state.activeFrame.startsWith('face_') || state.activeFrame.startsWith('fx_')) {
+            state.activeFrame = 'base_front.png';
+          }
+          renderMainCanvas();
+          renderFramesCatalog();
+          showToast(`Expresión ${exprId} aplicada`, 'info');
+        } else {
+          selectFrame(foundKey);
+        }
       }
     });
   }
