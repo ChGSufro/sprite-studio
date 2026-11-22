@@ -35,12 +35,72 @@ export const dom = {
   selectSkin: null,
   toggleShadow: null,
   toggleFx: null,
-  layersPanel: null
+  layersPanel: null,
+  slicerCols: null,
+  slicerRows: null,
+  slicerCellW: null,
+  slicerCellH: null,
+  slicerOffX: null,
+  slicerOffY: null,
+  slicerGutX: null,
+  slicerGutY: null,
+  btnApplySlicer: null,
+  btnToggleGuides: null,
+  guidesStatusText: null,
+  chromaColorPicker: null,
+  chromaHexInput: null,
+  chromaTolerance: null,
+  chromaTolVal: null,
+  btnSamplePixelZero: null,
+  btnApplyChroma: null,
+  selectLoopMode: null,
+  customFpsSlider: null,
+  customFpsVal: null,
+  btnAddFrameLoop: null,
+  btnClearLoop: null,
+  btnPlayCustomLoop: null,
+  customLoopCount: null,
+  customLoopFrames: null,
+  btnExportPng: null,
+  btnExportJson: null
 };
 
 export let mainCtx = null;
 export let minimapCtx = null;
 export let logoCtx = null;
+
+export function initPhase234DomReferences() {
+  dom.slicerCols = document.getElementById('slicer-cols');
+  dom.slicerRows = document.getElementById('slicer-rows');
+  dom.slicerCellW = document.getElementById('slicer-cell-w');
+  dom.slicerCellH = document.getElementById('slicer-cell-h');
+  dom.slicerOffX = document.getElementById('slicer-off-x');
+  dom.slicerOffY = document.getElementById('slicer-off-y');
+  dom.slicerGutX = document.getElementById('slicer-gut-x');
+  dom.slicerGutY = document.getElementById('slicer-gut-y');
+  dom.btnApplySlicer = document.getElementById('btn-apply-slicer');
+  dom.btnToggleGuides = document.getElementById('btn-toggle-guides');
+  dom.guidesStatusText = document.getElementById('guides-status-text');
+
+  dom.chromaColorPicker = document.getElementById('chroma-color-picker');
+  dom.chromaHexInput = document.getElementById('chroma-hex-input');
+  dom.chromaTolerance = document.getElementById('chroma-tolerance');
+  dom.chromaTolVal = document.getElementById('chroma-tol-val');
+  dom.btnSamplePixelZero = document.getElementById('btn-sample-pixel-zero');
+  dom.btnApplyChroma = document.getElementById('btn-apply-chroma');
+
+  dom.selectLoopMode = document.getElementById('select-loop-mode');
+  dom.customFpsSlider = document.getElementById('custom-fps-slider');
+  dom.customFpsVal = document.getElementById('custom-fps-val');
+  dom.btnAddFrameLoop = document.getElementById('btn-add-frame-loop');
+  dom.btnClearLoop = document.getElementById('btn-clear-loop');
+  dom.btnPlayCustomLoop = document.getElementById('btn-play-custom-loop');
+  dom.customLoopCount = document.getElementById('custom-loop-count');
+  dom.customLoopFrames = document.getElementById('custom-loop-frames');
+
+  dom.btnExportPng = document.getElementById('btn-export-png');
+  dom.btnExportJson = document.getElementById('btn-export-json');
+}
 
 export function initDomReferences() {
   dom.mainCanvas = document.getElementById('main-canvas');
@@ -75,6 +135,8 @@ export function initDomReferences() {
   if (dom.mainCanvas) mainCtx = dom.mainCanvas.getContext('2d');
   if (dom.minimapCanvas) minimapCtx = dom.minimapCanvas.getContext('2d');
   if (dom.logoCanvas) logoCtx = dom.logoCanvas.getContext('2d');
+
+  initPhase234DomReferences();
 }
 
 export function showToast(mensaje, tipo = 'info') {
