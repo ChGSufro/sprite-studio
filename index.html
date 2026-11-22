@@ -29,7 +29,7 @@
       <div>
         <div class="flex items-center gap-2">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-ctp-text">Cuboide <span class="text-ctp-blue">Sprite Studio</span></h1>
-          <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-ctp-blue/15 text-ctp-blue border border-ctp-blue/30">64×64 px</span>
+          <span id="header-cell-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-ctp-blue/15 text-ctp-blue border border-ctp-blue/30">64×64 px</span>
         </div>
         <p class="text-xs text-ctp-subtext0">Visor Ortográfico, Animador y Depurador de Atlas 2D</p>
       </div>
@@ -87,17 +87,17 @@
       </div>
 
       <!-- Pestañas de Categoría -->
-      <div class="grid grid-cols-4 gap-1 p-2 bg-ctp-crust border-b border-ctp-surface0 text-xs font-medium">
-        <button data-cat="turnaround" class="cat-tab active px-2 py-1.5 rounded-lg bg-ctp-blue text-ctp-crust font-semibold transition truncate">
+      <div id="catalog-tabs" class="flex flex-wrap gap-1 p-2 bg-ctp-crust border-b border-ctp-surface0 text-xs font-medium">
+        <button data-cat="turnaround" class="cat-tab active px-2.5 py-1.5 rounded-lg bg-ctp-blue text-ctp-crust font-semibold transition truncate">
           Vistas
         </button>
-        <button data-cat="states" class="cat-tab px-2 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
+        <button data-cat="states" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
           Estados
         </button>
-        <button data-cat="emotions" class="cat-tab px-2 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
+        <button data-cat="emotions" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
           Emociones
         </button>
-        <button data-cat="arms" class="cat-tab px-2 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
+        <button data-cat="arms" class="cat-tab px-2.5 py-1.5 rounded-lg text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text transition truncate">
           Brazos
         </button>
       </div>
@@ -184,26 +184,32 @@
         </div>
 
         <!-- Botones de Ciclos Predefinidos -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button data-loop="idle" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-            <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Reposo (Idle)</div>
-            <div class="text-[10px] text-ctp-subtext0 font-mono">2 frames</div>
-          </button>
+        <div id="cuboide-preset-loops-container" class="transition-opacity duration-300">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button data-loop="idle" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Reposo (Idle)</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">2 frames</div>
+            </button>
 
-          <button data-loop="turnaround" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-            <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Giro 360°</div>
-            <div class="text-[10px] text-ctp-subtext0 font-mono">8 vistas</div>
-          </button>
+            <button data-loop="turnaround" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Giro 360°</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">8 vistas</div>
+            </button>
 
-          <button data-loop="processing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-            <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Procesando</div>
-            <div class="text-[10px] text-ctp-subtext0 font-mono">3 frames</div>
-          </button>
+            <button data-loop="processing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Procesando</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">3 frames</div>
+            </button>
 
-          <button data-loop="swing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
-            <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Balanceo</div>
-            <div class="text-[10px] text-ctp-subtext0 font-mono">4 frames</div>
-          </button>
+            <button data-loop="swing" class="loop-btn px-3 py-2 rounded-lg bg-ctp-surface0 hover:bg-ctp-surface1 border border-ctp-surface1 text-left transition group">
+              <div class="text-xs font-semibold text-ctp-text group-hover:text-ctp-blue">Balanceo</div>
+              <div class="text-[10px] text-ctp-subtext0 font-mono">4 frames</div>
+            </button>
+          </div>
+          <div id="cuboide-preset-notice" class="hidden mt-2 p-2 rounded-lg bg-ctp-crust/90 border border-ctp-surface0 text-[11px] text-ctp-subtext0 flex items-center gap-2">
+            <span class="text-ctp-peach font-semibold">[Info]</span>
+            <span>Loops predefinidos exclusivos del atlas procedural. Usa el <span class="text-ctp-blue font-semibold">Secuenciador Personalizado</span> abajo para animar esta hoja.</span>
+          </div>
         </div>
 
         <!-- Control de Velocidad FPS -->
@@ -404,7 +410,7 @@
       <!-- Mini-Mapa de la Hoja Completa (640x256) -->
       <div class="bg-ctp-mantle border border-ctp-surface0 rounded-xl p-4 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-semibold text-ctp-text">Mapa del Atlas (10×4)</h3>
+          <h3 id="atlas-map-title" class="text-xs font-semibold text-ctp-text">Mapa del Atlas (10×4)</h3>
           <span id="sheet-dimensions" class="text-[10px] font-mono text-ctp-subtext0">640×256 px</span>
         </div>
         <p class="text-[11px] text-ctp-subtext0">Haz clic en cualquier celda para inspeccionarla:</p>

@@ -62,7 +62,12 @@ export const dom = {
   customLoopCount: null,
   customLoopFrames: null,
   btnExportPng: null,
-  btnExportJson: null
+  btnExportJson: null,
+  headerCellBadge: null,
+  atlasMapTitle: null,
+  catalogTabs: null,
+  cuboidePresetLoopsContainer: null,
+  cuboidePresetNotice: null
 };
 
 export let mainCtx = null;
@@ -131,6 +136,11 @@ export function initDomReferences() {
   dom.toggleShadow = document.getElementById('toggle-shadow');
   dom.toggleFx = document.getElementById('toggle-fx');
   dom.layersPanel = document.getElementById('layers-panel');
+  dom.headerCellBadge = document.getElementById('header-cell-badge');
+  dom.atlasMapTitle = document.getElementById('atlas-map-title');
+  dom.catalogTabs = document.getElementById('catalog-tabs');
+  dom.cuboidePresetLoopsContainer = document.getElementById('cuboide-preset-loops-container');
+  dom.cuboidePresetNotice = document.getElementById('cuboide-preset-notice');
 
   if (dom.mainCanvas) mainCtx = dom.mainCanvas.getContext('2d');
   if (dom.minimapCanvas) minimapCtx = dom.minimapCanvas.getContext('2d');
@@ -178,6 +188,64 @@ export function copyTextToClipboard(text, successMsg) {
   document.body.removeChild(textarea);
 }
 
+export function updateHeaderIndicators() {
+  const badge = dom.headerCellBadge || document.getElementById('header-cell-badge');
+  if (badge) {
+    const activeObj = state.atlas?.frames?.[state.activeFrame];
+    if (activeObj?.frame) {
+      badge.textContent = `${activeObj.frame.w}×${activeObj.frame.h} px`;
+    } else if (state.slicer?.cellW && state.slicer?.cellH) {
+      badge.textContent = `${state.slicer.cellW}×${state.slicer.cellH} px`;
+    } else {
+      badge.textContent = '64×64 px';
+    }
+  }
+
+  const title = dom.atlasMapTitle || document.getElementById('atlas-map-title');
+  if (title) {
+    if (state.slicer?.cols && state.slicer?.rows) {
+      title.textContent = `Mapa del Atlas (${state.slicer.cols}×${state.slicer.rows})`;
+    } else if (state.sheetImage) {
+      const activeObj = state.atlas?.frames?.[state.activeFrame];
+      const cellW = activeObj?.frame?.w || 64;
+      const cellH = activeObj?.frame?.h || 64;
+      const cols = Math.round(state.sheetImage.width / cellW);
+      const rows = Math.round(state.sheetImage.height / cellH);
+      if (cols > 0 && rows > 0) {
+        title.textContent = `Mapa del Atlas (${cols}×${rows})`;
+      } else {
+        title.textContent = `Mapa del Atlas (${state.sheetImage.width}×${state.sheetImage.height} px)`;
+      }
+    } else {
+      title.textContent = 'Mapa del Atlas (10×4)';
+    }
+  }
+}
+
+export function updatePresetLoopsVisibility() {
+  const container = dom.cuboidePresetLoopsContainer || document.getElementById('cuboide-preset-loops-container');
+  const notice = dom.cuboidePresetNotice || document.getElementById('cuboide-preset-notice');
+  if (!container) return;
+
+  const allKeys = Object.keys(state.atlas?.frames || {});
+  const hasCuboide = allKeys.some(k =>
+    k.startsWith('turnaround_') ||
+    k.startsWith('state_') ||
+    k.startsWith('emotion_') ||
+    k.startsWith('arms_')
+  );
+
+  const isExternalSheet = state.isCustomPng || !hasCuboide;
+
+  if (isExternalSheet) {
+    container.classList.add('opacity-40', 'pointer-events-none');
+    if (notice) notice.classList.remove('hidden');
+  } else {
+    container.classList.remove('opacity-40', 'pointer-events-none');
+    if (notice) notice.classList.add('hidden');
+  }
+}
+
 export function updateSourceBadge() {
   if (!dom.sourceBadge) return;
   if (state.isCustomPng && state.isCustomJson) {
@@ -193,4 +261,7 @@ export function updateSourceBadge() {
     dom.sourceBadge.textContent = 'Demo Procedural';
     dom.sourceBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-ctp-teal/15 text-ctp-teal border border-ctp-teal/30';
   }
+
+  updateHeaderIndicators();
+  updatePresetLoopsVisibility();
 }

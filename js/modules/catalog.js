@@ -1,12 +1,13 @@
 /**
  * ============================================================================
  * CATÁLOGO DE FOTOGRAMAS Y NAVEGACIÓN
- * Filtrado por categorías, render de lista de tarjetas y selección de frame.
+ * Filtrado dinámico por categorías (Cuboide o Filas Slicer/Genérico),
+ * render de pestañas adaptativas y selección de frame.
  * ============================================================================
  */
 
 import { state } from './state.js';
-import { dom } from './dom.js';
+import { dom, updateHeaderIndicators, updatePresetLoopsVisibility } from './dom.js';
 import { FRAME_LABELS } from './constants.js';
 import { renderMainCanvas } from './renderer.js';
 
@@ -17,18 +18,133 @@ export function registerStopAnimationCallback(cb) {
   stopAnimationCallback = cb;
 }
 
+export const CUBOIDE_CATEGORIES = [
+  { id: 'turnaround', label: 'Vistas', prefix: 'turnaround_' },
+  { id: 'states', label: 'Estados', prefix: 'state_' },
+  { id: 'emotions', label: 'Emociones', prefix: 'emotion_' },
+  { id: 'arms', label: 'Brazos', prefix: 'arms_' }
+];
+
+/**
+ * Determina si el atlas cargado corresponde a la convención procedural de Cuboide.
+ */
+export function isCuboideAtlas() {
+  const allKeys = Object.keys(state.atlas?.frames || {});
+  return CUBOIDE_CATEGORIES.some(cat => allKeys.some(k => k.startsWith(cat.prefix)));
+}
+
+/**
+ * Agrupa los valores de fila (coordenada Y) únicos de un atlas genérico.
+ */
+export function getAtlasRowGroups() {
+  const allKeys = Object.keys(state.atlas?.frames || {});
+  const yValues = [...new Set(
+    allKeys
+      .map(k => state.atlas.frames[k]?.frame?.y)
+      .filter(y => typeof y === 'number')
+  )].sort((a, b) => a - b);
+  return yValues;
+}
+
+/**
+ * Retorna la lista de pestañas aplicables según la estructura del atlas activo.
+ */
+export function getAvailableCategories() {
+  const allKeys = Object.keys(state.atlas?.frames || {});
+  if (isCuboideAtlas()) {
+    const presentCuboide = CUBOIDE_CATEGORIES.filter(cat => allKeys.some(k => k.startsWith(cat.prefix)));
+    return presentCuboide.length > 0 ? presentCuboide : CUBOIDE_CATEGORIES;
+  }
+
+  // Atlas Genérico / Slicer: agrupación automática por filas
+  const rows = getAtlasRowGroups();
+  const tabs = [{ id: 'all', label: 'Todas' }];
+  rows.forEach((y, idx) => {
+    tabs.push({ id: `row_${idx}`, label: `Fila ${idx}`, y });
+  });
+  return tabs;
+}
+
+/**
+ * Renderiza dinámicamente las pestañas de categorías en el DOM.
+ */
+export function renderCategoryTabs() {
+  const container = dom.catalogTabs || document.getElementById('catalog-tabs');
+  if (!container) return;
+
+  const categories = getAvailableCategories();
+  const validIds = categories.map(c => c.id);
+
+  if (!validIds.includes(state.currentCategory)) {
+    state.currentCategory = validIds[0] || 'turnaround';
+  }
+
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const isActive = cat.id === state.currentCategory;
+    const btn = document.createElement('button');
+    btn.dataset.cat = cat.id;
+    btn.className = `cat-tab px-2.5 py-1.5 rounded-lg font-medium transition truncate text-xs ${
+      isActive
+        ? 'active bg-ctp-blue text-ctp-crust font-semibold shadow-sm'
+        : 'text-ctp-subtext0 hover:bg-ctp-surface0 hover:text-ctp-text'
+    }`;
+    btn.textContent = cat.label;
+
+    btn.addEventListener('click', () => {
+      if (state.currentCategory === cat.id) return;
+      state.currentCategory = cat.id;
+      renderFramesCatalog();
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+/**
+ * Filtra las claves de fotogramas según la categoría seleccionada.
+ */
 export function getFramesByCategory(cat) {
-  const allKeys = Object.keys(state.atlas.frames);
-  const prefixes = {
-    turnaround: 'turnaround_',
-    states: 'state_',
-    emotions: 'emotion_',
-    arms: 'arms_'
-  };
-  const prefix = prefixes[cat];
-  const filtered = allKeys.filter(k => k.startsWith(prefix));
-  // Si el usuario subió un JSON con nombres personalizados sin prefijo, mostrar todos
-  return filtered.length > 0 ? filtered : allKeys;
+  const allKeys = Object.keys(state.atlas?.frames || {});
+  if (allKeys.length === 0) return [];
+
+  if (isCuboideAtlas()) {
+    const prefixes = {
+      turnaround: 'turnaround_',
+      states: 'state_',
+      emotions: 'emotion_',
+      arms: 'arms_'
+    };
+    const prefix = prefixes[cat];
+    if (prefix) {
+      const filtered = allKeys.filter(k => k.startsWith(prefix));
+      if (filtered.length > 0) return filtered;
+    }
+    return allKeys;
+  }
+
+  // Atlas Genérico o Slicer
+  if (!cat || cat === 'all') {
+    return allKeys;
+  }
+
+  if (cat.startsWith('row_')) {
+    const rowIndex = parseInt(cat.replace('row_', ''), 10);
+    const rows = getAtlasRowGroups();
+    const targetY = rows[rowIndex];
+
+    if (typeof targetY === 'number') {
+      const filtered = allKeys.filter(k => state.atlas.frames[k]?.frame?.y === targetY);
+      if (filtered.length > 0) return filtered;
+    }
+
+    // Fallback por convención slice_r_c
+    const slicePrefix = `slice_${rowIndex}_`;
+    const sliceFiltered = allKeys.filter(k => k.startsWith(slicePrefix));
+    if (sliceFiltered.length > 0) return sliceFiltered;
+  }
+
+  return allKeys;
 }
 
 export function selectFrame(frameKey) {
@@ -36,9 +152,14 @@ export function selectFrame(frameKey) {
   state.activeFrame = frameKey;
   renderMainCanvas();
   renderFramesCatalog();
+  updateHeaderIndicators();
 }
 
 export function renderFramesCatalog() {
+  renderCategoryTabs();
+  updateHeaderIndicators();
+  updatePresetLoopsVisibility();
+
   if (!dom.framesGrid) return;
   const keys = getFramesByCategory(state.currentCategory);
   dom.framesGrid.innerHTML = '';
