@@ -93,19 +93,21 @@ Al operar 100% en el cliente (*0 KB egress*), la aplicación no requiere variabl
 │   ├── app.js              # Punto de entrada de inicialización de la aplicación
 │   ├── tailwind.config.js  # Configuración visual (paleta Catppuccin Macchiato)
 │   └── modules/
-│       ├── state.js        # Estado reactivo central en memoria
-│       ├── dom.js          # Mapeo y cache de elementos del DOM
-│       ├── events.js       # Orquestación de eventos y atajos de teclado
-│       ├── loader.js       # Lectura asíncrona de archivos locales (PNG/JSON)
-│       ├── procedural.js   # Generador algorítmico del personaje base "Cuboide"
-│       ├── compositor.js   # Motor de composición por capas en Canvas 2D
-│       ├── slicer.js       # Partición geométrica y guías de corte en minimapa
-│       ├── chroma.js       # Supresión cromática por distancia euclidiana RGB
-│       ├── animator.js     # Bucle de animación, bucles personalizados y modos
-│       ├── exporter.js     # Empaquetador y descargador de PNG y JSON
-│       ├── renderer.js     # Renderizado Canvas 2D (modo nearest-neighbor)
-│       ├── catalog.js      # Explorador microscópico de fotogramas
-│       └── constants.js    # Constantes, factores de escala y colores
+│       ├── state.js            # Estado reactivo central en memoria
+│       ├── dom.js              # Mapeo y cache de elementos del DOM
+│       ├── events.js           # Orquestación de eventos y atajos de teclado
+│       ├── loader.js           # Lectura asíncrona de archivos locales (PNG/JSON)
+│       ├── characterRegistry.js # Registro central de personajes y manifiestos
+│       ├── procedural.js       # Generador procedural de "Cuboide" (64x64)
+│       ├── proceduralMinibot.js # Generador procedural de "Minibot" (32x32)
+│       ├── compositor.js       # Motor de composición por capas en Canvas 2D
+│       ├── slicer.js           # Partición geométrica y guías de corte en minimapa
+│       ├── chroma.js           # Supresión cromática por distancia euclidiana RGB
+│       ├── animator.js         # Bucle de animación, bucles personalizados y modos
+│       ├── exporter.js         # Empaquetador y descargador de PNG y JSON
+│       ├── renderer.js         # Renderizado Canvas 2D (modo nearest-neighbor)
+│       ├── catalog.js          # Explorador microscópico de componentes
+│       └── constants.js        # Constantes, factores de escala y colores
 ├── .env.example            # Variables de entorno de referencia para servidor local
 ├── ARCHITECTURE.md         # Especificación técnica, capas, módulos y ADR
 ├── LICENSE                 # Términos de licencia MIT

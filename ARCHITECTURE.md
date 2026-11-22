@@ -149,13 +149,16 @@ Contrato de configuracion JSON para la definicion modular:
 
 | Modulo | Responsabilidad | Capacidades Operativas |
 | :--- | :--- | :--- |
+| `characterRegistry.js` | Registro y manifiestos de personajes | Registro dinamico de modelos, serializacion `.character.json` y persistencia. |
+| `procedural.js` | Generador procedural base ("Cuboide") | Plantilla builtin de 64x64 px con poses limpias, caras y efectos. |
+| `proceduralMinibot.js` | Generador procedural ("Minibot") | Plantilla builtin de 32x32 px con chasis compacto, visor y orugas. |
 | `compositor.js` | Motor de composicion por capas | Superposicion en memoria de base, rostro, skin cromatica y efectos FX. |
 | `slicer.js` | Calibrador geometrico de atlas | Particion $N \times M$ con offsets, espaciados y proyeccion de guias en minimapa. |
 | `chroma.js` | Supresion de fondos solidos | Algoritmo euclidiano 3D sobre `ImageData` con tolerancia regulable. |
 | `animator.js` | Motor de bucles y secuencias | Bucles predefinidos y personalizados con modos `loop`, `pingpong` y `oneshot`. |
 | `exporter.js` | Generacion de entregables | Descarga de spritesheets PNG transparentes y atlas JSON estandar. |
-| `procedural.js` | Generador determinista base | Plantilla Cero ("Cuboide") de 40 celdas como base y suite de pruebas. |
 | `renderer.js` | Dibujo en Canvas 2D | Visualizacion nearest-neighbor 1x a 6x con grilla y minimapa. |
+| `catalog.js` | Explorador interactivo de componentes | Seleccion reactiva de poses base, caras, efectos y secuencias. |
 
 ---
 
