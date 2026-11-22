@@ -27,5 +27,28 @@ export const state = {
     skin: 'default',
     showShadow: true,
     showFx: true
+  },
+  slicer: {
+    enabled: false,
+    cols: 10,
+    rows: 4,
+    cellW: 64,
+    cellH: 64,
+    offsetX: 0,
+    offsetY: 0,
+    gutterX: 0,
+    gutterY: 0,
+    showGuides: false
+  },
+  chroma: {
+    targetColor: '#000000',
+    tolerance: 15
+  },
+  customLoop: {
+    frames: [],
+    mode: 'loop',
+    fps: 8,
+    pingpongDir: 1,
+    currentIndex: 0
   }
 };

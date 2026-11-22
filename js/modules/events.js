@@ -9,8 +9,11 @@ import { state } from './state.js';
 import { dom, copyTextToClipboard, showToast } from './dom.js';
 import { renderMainCanvas } from './renderer.js';
 import { renderFramesCatalog, selectFrame } from './catalog.js';
-import { startAnimationLoop, stopAnimationLoop } from './animator.js';
+import { startAnimationLoop, stopAnimationLoop, initLoopBuilderEvents } from './animator.js';
 import { handleFilesUpload, resetToProceduralDemo } from './loader.js';
+import { initSlicerEvents } from './slicer.js';
+import { initChromaEvents } from './chroma.js';
+import { initExporterEvents } from './exporter.js';
 
 export function initEventListeners() {
   // Pestañas de categorías
@@ -242,4 +245,9 @@ export function initEventListeners() {
       handleFilesUpload(e.dataTransfer.files);
     }
   });
+
+  initSlicerEvents();
+  initChromaEvents();
+  initLoopBuilderEvents();
+  initExporterEvents();
 }

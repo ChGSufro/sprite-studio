@@ -8,6 +8,7 @@
 import { state } from './state.js';
 import { dom, mainCtx, minimapCtx, logoCtx } from './dom.js';
 import { renderCompositedFrame } from './compositor.js';
+import { drawSlicerGuides } from './slicer.js';
 
 export function updateJsonInspector(frameEntry) {
   const { x, y, w, h } = frameEntry.frame;
@@ -49,6 +50,11 @@ export function renderMinimap() {
     minimapCtx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
     minimapCtx.fillStyle = 'rgba(137, 180, 250, 0.22)';
     minimapCtx.fillRect(x, y, w, h);
+  }
+
+  // Dibujar guías del slicer si están activas
+  if (state.slicer && state.slicer.showGuides) {
+    drawSlicerGuides(minimapCtx, state.slicer, imgW, imgH);
   }
 }
 
