@@ -12,8 +12,8 @@ export const state = {
   sheetImage: null,
   isCustomPng: false,
   isCustomJson: false,
-  currentCategory: 'turnaround',
-  activeFrame: 'turnaround_front_0.png',
+  currentCategory: 'bases',
+  activeFrame: 'base_front.png',
   zoom: 4,
   showGrid: false,
   showChecker: true,
@@ -22,7 +22,7 @@ export const state = {
   loopIndex: 0,
   fps: 6,
   layerConfig: {
-    enabled: false,
+    enabled: true,
     expression: 'happy',
     skin: 'default',
     showShadow: true,
@@ -48,7 +48,8 @@ export const state = {
     frames: [],
     mode: 'loop',
     fps: 8,
-    pingpongDir: 1,
-    currentIndex: 0
+    timer: null,
+    index: 0,
+    direction: 1
   }
 };
