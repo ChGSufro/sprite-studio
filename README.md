@@ -106,9 +106,6 @@ Al operar 100% en el cliente (*0 KB egress*), la aplicación no requiere variabl
 │       ├── renderer.js     # Renderizado Canvas 2D (modo nearest-neighbor)
 │       ├── catalog.js      # Explorador microscópico de fotogramas
 │       └── constants.js    # Constantes, factores de escala y colores
-├── demo/
-│   ├── Cuboide_SpriteSheet_64x64.png   # Textura de referencia procedural
-│   └── Cuboide_SpriteSheet_64x64.json  # Atlas de coordenadas de referencia
 ├── .env.example            # Variables de entorno de referencia para servidor local
 ├── ARCHITECTURE.md         # Especificación técnica, capas, módulos y ADR
 ├── LICENSE                 # Términos de licencia MIT
