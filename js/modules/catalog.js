@@ -6,7 +6,7 @@
  * ============================================================================
  */
 
-import { state } from './state.js';
+import { state, getActiveCharacter } from './state.js';
 import { dom, updateHeaderIndicators, updatePresetLoopsVisibility, showToast } from './dom.js';
 import { FRAME_LABELS, ANIMATION_LOOPS } from './constants.js';
 import { renderMainCanvas } from './renderer.js';
@@ -100,7 +100,11 @@ export function getFramesByCategory(cat) {
     if (cat === 'bases') return allKeys.filter(k => state.atlas.frames[k]?.category === 'bases' || k.startsWith('base_') || k.startsWith('walk_') || k.startsWith('arm_') || k.startsWith('turnaround_'));
     if (cat === 'faces') return allKeys.filter(k => state.atlas.frames[k]?.category === 'faces' || k.startsWith('face_') || k.startsWith('emotion_'));
     if (cat === 'fx') return allKeys.filter(k => state.atlas.frames[k]?.category === 'fx' || k.startsWith('fx_'));
-    if (cat === 'states') return Object.keys(ANIMATION_LOOPS);
+    if (cat === 'states') {
+      const char = getActiveCharacter();
+      const loops = char?.animations ? Object.keys(char.animations) : null;
+      return (loops && loops.length > 0) ? loops : Object.keys(ANIMATION_LOOPS);
+    }
     return allKeys;
   }
 
